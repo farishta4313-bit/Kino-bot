@@ -1,4 +1,6 @@
 import asyncio
+import os
+from aiohttp import web
 import logging
 from aiogram import Bot, Dispatcher, F, Router
 from aiogram.enums import ChatMemberStatus, ParseMode
@@ -25,7 +27,7 @@ CARD_NUMBER = "4073 4200 5256 4964"
 CARD_HOLDER = "Y.Sherifboyeva"
 
 REQUIRED_CHANNEL = "@kino_va_multi_olam"
-TELEGRAM_ADMIN = "https://t.me/kino_vamulti_olam"
+TELEGRAM_ADMIN = "https://t.me/y_sherifboyeva"
 INSTAGRAM_URL = "https://instagram.com/kino_va_multi_olam"
 YOUTUBE_URL = "https://youtube.com/@karimboyeva_y"
 # ==============================================================================
@@ -546,10 +548,22 @@ async def check_movie_code(message: Message):
         )
 
 
+async def handle_ping(request):
+    return web.Response(text="Bot is live!")
+
+async def start_web_server():
+    app = web.Application()
+    app.router.add_get('/', handle_ping)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    port = int(os.environ.get("PORT", 10000))
+    site = web.TCPSite(runner, "0.0.0.0", port)
+    await site.start()
+
 async def main():
+    await start_web_server()
     dp.include_router(router)
     await dp.start_polling(bot)
 
-
 if __name__ == "__main__":
-    asyncio.run(main())
+    asyncio.run(main()) 
